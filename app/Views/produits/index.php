@@ -9,7 +9,7 @@
         <?php foreach ($produits as $p): ?>
             <tr>
                 <td><?= e($p['code']) ?></td>
-                <td><?= e($p['designation']) ?></td>
+                <td><div class="d-flex align-items-center gap-2"><span class="thumb" style="width:40px;height:40px"><img data-thumb data-photo data-code="<?= (int) $p['code'] ?>" data-nom="<?= e($p['designation']) ?>" data-cat="<?= e($p['categorie']) ?>" alt=""></span><?= e($p['designation']) ?></div></td>
                 <td><?= e($p['prix']) ?> DT</td>
                 <td><?= e($p['qte']) ?></td>
                 <td><?= e($p['categorie']) ?></td>

@@ -1,10 +1,13 @@
 <div class="row g-3 mb-4">
     <div class="col-md-4"><div class="card shadow-sm kpi"><div class="card-body">
-        <div class="text-muted small">Chiffre d'affaires</div><div class="fs-2 fw-semibold"><?= (int) $ca ?> DT</div></div></div></div>
+        <div class="kpi-icon">💰</div>
+        <div><div class="text-muted small">Chiffre d'affaires</div><div class="fs-2 fw-semibold"><span data-count="<?= (int) $ca ?>"><?= (int) $ca ?></span> DT</div></div></div></div></div>
     <div class="col-md-4"><div class="card shadow-sm kpi"><div class="card-body">
-        <div class="text-muted small">Commandes</div><div class="fs-2 fw-semibold"><?= (int) $nbCommandes ?></div></div></div></div>
+        <div class="kpi-icon">📦</div>
+        <div><div class="text-muted small">Commandes</div><div class="fs-2 fw-semibold"><span data-count="<?= (int) $nbCommandes ?>"><?= (int) $nbCommandes ?></span></div></div></div></div></div>
     <div class="col-md-4"><div class="card shadow-sm kpi"><div class="card-body">
-        <div class="text-muted small">Clients</div><div class="fs-2 fw-semibold"><?= (int) $nbClients ?></div></div></div></div>
+        <div class="kpi-icon">👥</div>
+        <div><div class="text-muted small">Clients</div><div class="fs-2 fw-semibold"><span data-count="<?= (int) $nbClients ?>"><?= (int) $nbClients ?></span></div></div></div></div></div>
 </div>
 
 <div class="row g-3">
@@ -21,7 +24,7 @@
         <div class="card shadow-sm mb-3"><div class="card-header">Top 5 des produits</div>
             <ul class="list-group list-group-flush">
                 <?php foreach ($top as $t): ?>
-                    <li class="list-group-item d-flex justify-content-between"><?= e($t['designation']) ?><span class="badge text-bg-primary"><?= (int) $t['vendus'] ?></span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center"><span class="d-flex align-items-center gap-2"><span class="thumb" style="width:38px;height:38px"><img data-thumb data-photo data-nom="<?= e($t['designation']) ?>" alt=""></span><?= e($t['designation']) ?></span><span class="badge text-bg-primary"><?= (int) $t['vendus'] ?></span></li>
                 <?php endforeach; ?>
                 <?php if (!$top): ?><li class="list-group-item text-muted">Pas encore de ventes.</li><?php endif; ?>
             </ul></div>
