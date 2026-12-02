@@ -1,8 +1,4 @@
 .env
-.env.*
-!.env.example
+.idea/
+.vscode/
 /vendor/
-/node_modules/
-*.log
-.DS_Store
-Thumbs.db

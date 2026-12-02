@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+actor Visitor
+actor Customer
+actor Administrator
+
+rectangle "Sfax Market" {
+  usecase "Browse catalogue" as UC1
+  usecase "Search / filter products" as UC2
+  usecase "View product details" as UC3
+  usecase "Register / sign in" as UC4
+  usecase "Manage basket" as UC5
+  usecase "Place order" as UC6
+  usecase "View order history" as UC11
+  usecase "Cancel pending order" as UC12
+  usecase "Manage products" as UC7
+  usecase "Manage categories" as UC8
+  usecase "Review, validate or reject orders" as UC9
+  usecase "Choose delivery date and email customer" as UC10
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+Customer --> UC1
+Customer --> UC2
+Customer --> UC3
+Customer --> UC5
+Customer --> UC6
+Customer --> UC11
+Customer --> UC12
+Administrator --> UC7
+Administrator --> UC8
+Administrator --> UC9
+UC9 .> UC10 : <<include>>
+@enduml

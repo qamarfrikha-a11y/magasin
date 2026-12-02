@@ -1,42 +1,77 @@
 <?php
-// Contrôleur frontal : point d'entrée UNIQUE de l'application
-require '../app/init.php';
 
-// 1. Lire la route demandée (catalogue/index par défaut)
-$controllerName = isset($_GET['controller']) ? $_GET['controller'] : 'catalogue';
-$action         = isset($_GET['action']) ? $_GET['action'] : 'index';
+require_once __DIR__ . '/../app/bootstrap.php';
+require_once __DIR__ . '/../app/controllers/shop.php';
+require_once __DIR__ . '/../app/controllers/auth.php';
+require_once __DIR__ . '/../app/controllers/admin.php';
+require_once __DIR__ . '/../app/controllers/api.php';
 
-// 2. Liste blanche : nom dans l'URL => classe du contrôleur
-$controllers = [
-    'catalogue' => 'CatalogueController',
-    'produit'   => 'ProduitController',
-    'categorie' => 'CategorieController',
-    'panier'    => 'PanierController',
-    'commande'  => 'CommandeController',
-    'auth'      => 'AuthController',
-    'admin'     => 'AdminController',
-    'api'       => 'ApiController',
-];
-
-if (!is_string($controllerName) || !is_string($action) || !isset($controllers[$controllerName])) {
-    http_response_code(404);
-    exit('Page introuvable');
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (preg_match('#(?:^|/)api(?:/|$)#', $requestPath)) {
+    handle_api_request();
+    exit;
 }
 
-// 3. Protection CSRF centralisée : toute requête POST doit porter le jeton de la session
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !Csrf::check()) {
-    http_response_code(419);
-    exit('Jeton CSRF invalide : formulaire expiré ou requête forgée.');
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    verify_csrf();
 }
 
-$className  = $controllers[$controllerName];
-$controller = new $className();
-
-// is_callable() est faux pour les méthodes protected (render, redirect...) : elles ne sont pas des actions
-if (!is_callable([$controller, $action])) {
-    http_response_code(404);
-    exit('Page introuvable');
+$page = $_GET['page'] ?? 'home';
+switch ($page) {
+    case 'home':
+        show_home();
+        break;
+    case 'product':
+        show_product();
+        break;
+    case 'cart':
+        show_cart();
+        break;
+    case 'checkout':
+        place_order();
+        break;
+    case 'order-success':
+        show_order_success();
+        break;
+    case 'orders':
+        show_order_history();
+        break;
+    case 'order-cancel':
+        cancel_order();
+        break;
+    case 'register':
+        show_register();
+        break;
+    case 'login':
+        show_login();
+        break;
+    case 'logout':
+        sign_out();
+        break;
+    case 'admin':
+        show_admin();
+        break;
+    case 'admin-product-save':
+        save_product();
+        break;
+    case 'admin-product-delete':
+        delete_product();
+        break;
+    case 'admin-category-save':
+        save_category();
+        break;
+    case 'admin-category-delete':
+        delete_category();
+        break;
+    case 'admin-order-validate':
+        validate_order();
+        break;
+    case 'admin-order-reject':
+        reject_order();
+        break;
+    default:
+        http_response_code(404);
+        $pageTitle = 'Page not found';
+        require __DIR__ . '/../app/views/errors/not-found.php';
+        exit;
 }
-
-// 4. Exécuter l'action demandée
-$controller->$action();
