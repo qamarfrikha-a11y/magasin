@@ -11,6 +11,7 @@ A small online shop built with PHP, MySQL, Bootstrap, vanilla JavaScript and Fet
 - Percentage discounts that change catalogue, basket, and checkout prices.
 - Customer order history with cancellation of pending orders and automatic stock restoration.
 - Admin pages to add, edit and delete products/categories, choose delivery dates, validate orders, or reject pending orders and restore stock.
+- Product photos can use an external URL or a JPG, PNG or WebP upload up to 5 MB.
 - PHPMailer SMTP confirmation emails configured through server environment variables.
 - UML use-case and database diagrams in `docs/`.
 

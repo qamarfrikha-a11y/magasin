@@ -30,13 +30,59 @@ function save_product()
     $imageUrl = trim($_POST['image_url'] ?? '');
     $available = isset($_POST['is_available']) ? 1 : 0;
     $promotion = $promotionPercentage !== false && $promotionPercentage > 0 ? 1 : 0;
+    $hasPhoto = isset($_FILES['photo']) && $_FILES['photo']['error'] !== UPLOAD_ERR_NO_FILE;
 
     if ($reference === '' || $name === '' || $description === '' || !$categoryId
         || $stock === false || $stock < 0 || $price === false || $price <= 0
         || $promotionPercentage === false || $promotionPercentage < 0 || $promotionPercentage > 99
-        || ($imageUrl !== '' && !filter_var($imageUrl, FILTER_VALIDATE_URL))) {
-        flash('Check the product fields. Price must be positive, stock cannot be negative, discount must be between 0 and 99%, and the image must be a URL.', 'warning');
+        || (!$hasPhoto && $imageUrl !== '' && !filter_var($imageUrl, FILTER_VALIDATE_URL) && strpos($imageUrl, 'uploads/') !== 0)) {
+        flash('Check the product fields. Price must be positive, stock cannot be negative, discount must be between 0 and 99%, and the photo must be a URL or uploaded image.', 'warning');
         redirect('admin');
+    }
+
+    if ($hasPhoto) {
+        $photo = $_FILES['photo'];
+        if ($photo['error'] !== UPLOAD_ERR_OK) {
+            flash('The photo could not be uploaded. Check the file size and try again.', 'warning');
+            redirect('admin');
+        }
+
+        if ($photo['size'] > 5 * 1024 * 1024) {
+            flash('The photo must be 5 MB or smaller.', 'warning');
+            redirect('admin');
+        }
+
+        if (!is_uploaded_file($photo['tmp_name'])) {
+            flash('The uploaded photo could not be verified.', 'warning');
+            redirect('admin');
+        }
+
+        $imageInfo = @getimagesize($photo['tmp_name']);
+        $imageExtensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if (!$imageInfo || !isset($imageExtensions[$imageInfo['mime']])) {
+            flash('The photo must be a valid JPG, PNG or WebP image.', 'warning');
+            redirect('admin');
+        }
+
+        $uploadDirectory = __DIR__ . '/../../public/uploads';
+        if (!is_dir($uploadDirectory) || !is_writable($uploadDirectory)) {
+            flash('The photo upload folder is not available. Check the public/uploads folder permissions.', 'warning');
+            redirect('admin');
+        }
+
+        $fileName = uniqid('product_') . '.' . $imageExtensions[$imageInfo['mime']];
+        $filePath = $uploadDirectory . '/' . $fileName;
+        if (!move_uploaded_file($photo['tmp_name'], $filePath)) {
+            flash('The photo could not be saved. Please try again.', 'warning');
+            redirect('admin');
+        }
+
+        $imageUrl = 'uploads/' . $fileName;
     }
 
     $values = [$reference, $name, $description, $stock, $price, $imageUrl, $available, $promotion, $promotionPercentage, $categoryId];

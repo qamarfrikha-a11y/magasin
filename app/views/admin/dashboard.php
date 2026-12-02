@@ -7,7 +7,7 @@
 
     <section class="admin-panel" id="products">
         <div class="admin-panel-heading"><div><span class="eyebrow">Your catalogue</span><h2><?= $editingProduct ? 'Edit product' : 'Add a product' ?></h2></div><span class="muted-copy"><?= count($products) ?> products</span></div>
-        <form class="admin-form" method="post" action="<?= e(url('admin-product-save')) ?>">
+        <form class="admin-form" method="post" action="<?= e(url('admin-product-save')) ?>" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) ($editingProduct['id'] ?? 0) ?>">
             <label>Reference<input name="reference" maxlength="50" value="<?= e($editingProduct['reference'] ?? '') ?>" required></label>
@@ -15,7 +15,8 @@
             <label>Category<select name="category_id" required><option value="">Choose one</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (int) ($editingProduct['category_id'] ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= e($category['name']) ?></option><?php endforeach; ?></select></label>
             <label>Price (TND)<input name="price" type="number" step="0.001" min="0.001" value="<?= e($editingProduct['price'] ?? '') ?>" required></label>
             <label>Stock<input name="stock" type="number" min="0" value="<?= e($editingProduct['stock'] ?? 0) ?>" required></label>
-            <label class="wide-field">Photo URL<input name="image_url" type="url" value="<?= e($editingProduct['image_url'] ?? '') ?>" placeholder="https://…"></label>
+            <label class="wide-field">Photo URL<input name="image_url" type="text" value="<?= e($editingProduct['image_url'] ?? '') ?>" placeholder="https://…"></label>
+            <label class="wide-field">Or upload a photo<input name="photo" type="file" accept="image/*"></label>
             <label class="wide-field">Description<textarea name="description" rows="2" required><?= e($editingProduct['description'] ?? '') ?></textarea></label>
             <label class="check-field"><input type="checkbox" name="is_available" value="1" <?= !isset($editingProduct['is_available']) || $editingProduct['is_available'] ? 'checked' : '' ?>> Available</label>
             <label>Discount (%)<input name="promotion_percentage" type="number" step="0.01" min="0" max="99" value="<?= e($editingProduct['promotion_percentage'] ?? '0') ?>" required></label>
