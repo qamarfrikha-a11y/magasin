@@ -108,3 +108,10 @@ scripts/create_admin.php CLI-only administrator setup
 Responses use a `data` field; errors use `error` and an appropriate HTTP status. Basket changes require the `X-CSRF-Token` header. The token is in the page's `csrf-token` meta tag.
 
 The Apache `.htaccess` rewrite or the included PHP built-in-server router sends API paths through `public/index.php`. In XAMPP, make sure Apache's `mod_rewrite` module is enabled.
+
+## Envoi d'emails (validation de commande)
+
+1. Installer les dépendances : `composer install`
+2. Copier `start.example.ps1` en `start.ps1` et renseigner ses identifiants SMTP
+   (avec Gmail : mot de passe d'application, validation en 2 étapes requise).
+3. Lancer : `.\start.ps1`
